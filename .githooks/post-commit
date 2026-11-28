@@ -1,0 +1,15 @@
+#!/bin/sh
+# Keeps lib/lastmod.json (the sitemap <lastmod> dates) in step with real content changes. Vercel builds from a
+# shallow clone and uses the committed file, so the dates are added to the commit itself: after each commit,
+# pages whose content that commit changed get its date, and lib/lastmod.json is amended into it.
+# Put [no-lastmod] in a commit message to skip this for that commit.
+[ -n "$LASTMOD_AMENDING" ] && exit 0
+GIT_DIR=$(git rev-parse --git-dir)
+{ [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ] || [ -f "$GIT_DIR/MERGE_HEAD" ]; } && exit 0
+git log -1 --format=%B | grep -qF "[no-lastmod]" && exit 0
+node scripts/lastmod.mjs --head || exit 0
+if ! git diff --quiet -- lib/lastmod.json; then
+  git add lib/lastmod.json
+  LASTMOD_AMENDING=1 git commit --amend --no-edit --no-verify --quiet
+  echo "lastmod: dates added to this commit"
+fi

@@ -33,7 +33,7 @@ const TOOL_GROUP_NAMES: Record<string, string> = { Social: "Social media", Linke
 
 /** Live tools only (the registry hides unpublished ones), grouped for display. */
 export function toolUrls(): SiteUrl[] {
-  return ALL_TOOLS.filter((t) => TOOLS[t.slug]).map((t) => ({ path: toolPath(t.slug), name: t.name, group: TOOL_GROUP_NAMES[t.group] ?? t.group, lastmod: lastmod["/tools/*"], priority: 0.6 }));
+  return ALL_TOOLS.filter((t) => TOOLS[t.slug]).map((t) => ({ path: toolPath(t.slug), name: t.name, group: TOOL_GROUP_NAMES[t.group] ?? t.group, lastmod: lastmod[toolPath(t.slug)], priority: 0.6 }));
 }
 
 export async function siteUrls(): Promise<{ urls: SiteUrl[]; posts: BlogPost[] }> {

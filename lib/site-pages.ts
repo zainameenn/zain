@@ -42,5 +42,20 @@ export const SITE_PAGES: SitePage[] = [
 /** Source files for each case study page. */
 export const caseStudyFiles = (slug: string) => [`app/case-studies/${slug}`, `app/case-studies/_data/${slug}.ts`, "app/case-studies/_components"];
 
-/** Source files shared by every tool page (template, studio, prompts and copy). A leading "!" excludes a path: lib/tools/menu.ts only feeds the navbar. */
-export const TOOL_FILES = ["app/tools/[slug]", "app/tools/_studio", "app/tools/_components", "lib/tools", "!lib/tools/menu.ts"];
+/**
+ * Where tool page content lives. Each tool gets its own <lastmod>: the last commit that touched a file named after
+ * its slug, or that added or removed a line containing "<slug>" in one of these files (registry entries, specs,
+ * page copy, metadata, links). A leading "!" excludes a path that never changes what a tool page shows: AI
+ * prompts, fetch helpers, gateways, calculators, analytics, the navbar menu and styles. See scripts/lastmod.mjs.
+ */
+export const TOOL_FILES = [
+  "app/tools", "lib/tools",
+  "!app/tools/page.tsx", "!app/tools/seo", "!app/tools/_hub", "!lib/tools/hub.ts",
+  "!lib/tools/ai", "!lib/tools/prompts", "!lib/tools/seo", "!lib/tools/core.ts", "!lib/tools/blocks.ts",
+  "!lib/tools/gemini.ts", "!lib/tools/validate.ts", "!lib/tools/menu.ts", "!lib/tools/draft.ts", "!lib/tools/types.ts",
+  "!lib/tools/v2/generate.ts", "!lib/tools/v2/page-fetch.ts", "!lib/tools/v2/prompts.json", "!lib/tools/v2/shared.ts",
+  "!lib/tools/v3/safe-fetch.ts", "!lib/tools/v3/track.ts", "!lib/tools/v3/calc.ts", "!lib/tools/v3/cluster.ts",
+  "!lib/tools/v3/robots.ts", "!lib/tools/v3/batch3.ts", "!lib/tools/v3/specs-batch3.ts", "!lib/tools/v3/specs-batch4.ts",
+  "!lib/tools/kit/ai-specs.ts", "!lib/tools/kit/calc.ts", "!lib/tools/kit/markdown.ts", "!lib/tools/kit/appeal.ts",
+  "!*.css",
+];
