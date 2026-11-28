@@ -11,7 +11,8 @@
     "audit:assets": "node scripts/audit-assets.mjs",
     "test": "node --import tsx --test tests/*.test.ts",
     "eval:tools": "node --import tsx scripts/eval-tools.ts",
-    "lastmod": "node scripts/lastmod.mjs"
+    "lastmod": "node scripts/lastmod.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "browserslist": [
     "defaults and supports es6-module"
