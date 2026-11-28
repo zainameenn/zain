@@ -1,5 +1,0 @@
-#!/bin/sh
-# Keeps lib/lastmod.json (the sitemap <lastmod> dates) in step with real content changes.
-# Vercel builds from a shallow clone and uses the committed file, so it must be updated in the commit itself.
-node scripts/lastmod.mjs --staged >/dev/null || exit 1
-git add lib/lastmod.json
