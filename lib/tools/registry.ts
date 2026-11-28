@@ -1,4 +1,5 @@
 import { BIO_PLATFORMS, bioPage } from "./families/bio";
+import { isToolIndexable } from "./indexable";
 import { CAPTION_PLATFORMS, captionPage } from "./families/caption";
 import { TITLE_PLATFORMS, titlePage } from "./families/title";
 import { ETSY_TITLE, PRODUCT_DESCRIPTION } from "./pages/ecommerce";
@@ -165,6 +166,8 @@ const SHOWN = process.env.NODE_ENV === "development" || process.env.TOOLS_PREVIE
 
 /** Every page that renders: the hub, sitemap, static params, related links and the API all read from this. */
 export const TOOLS: Record<string, ToolPage> = Object.fromEntries(SHOWN.map((p) => [p.slug, p]));
+/** The one tool count shown anywhere on the site: tools that are published (live and linked). */
+export const PUBLISHED_TOOL_COUNT = Object.keys(TOOLS).length;
 
 export const toolPath = (slug: string) => `/tools/${slug}`;
 
@@ -219,4 +222,5 @@ export const STATUS: Record<string, ToolStatus> = {
 export const statusOf = (slug: string): ToolStatus => STATUS[slug] ?? "development";
 
 /** Every tool in the collection, live or not, for the hub directory. Unshown tools carry no link. */
-export const ALL_TOOLS = PAGES.map((p) => ({ slug: p.slug, name: p.name, group: p.group, linked: Boolean(TOOLS[p.slug]) }));
+// indexable: whether search engines should index the page (lib/tools/indexable.ts drives the robots meta and the sitemap).
+export const ALL_TOOLS = PAGES.map((p) => ({ slug: p.slug, name: p.name, group: p.group, linked: Boolean(TOOLS[p.slug]), indexable: isToolIndexable(p.slug) }));

@@ -24,6 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: e.seoTitle ?? `${e.title} | Changelog`,
     description: e.seoDescription ?? e.summary,
     path: `/changelog/${e.slug}`,
+    // Entries are noindex,follow: release notes stay readable and pass links, but the index stays on core pages.
+    noindex: true,
     image: e.featuredImage ? { url: e.featuredImage, width: 1440, height: 900, alt: e.imageAlt ?? e.title } : undefined,
     article: { publishedTime: e.publishedAt!, modifiedTime: entryModified(e), authors: ["Zain Ul Abdin"], section: CHANGELOG_CATEGORIES[e.category] },
   });
