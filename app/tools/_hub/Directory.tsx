@@ -156,6 +156,7 @@ export function Directory({ groups }: { groups: DirectoryGroup[] }) {
             <input id="tool-search" type="search" className={h.searchInput} placeholder="Search by task, platform, or tool name" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
           </div>
           <div className={d.selects}>
+            {devCount > 0 ? (
             <label className={d.select}>
               <span>Show</span>
               <select value={show} onChange={(e) => (setShow(e.target.value as Show), hubEvent("tools_directory_filter", { show: e.target.value }))}>
@@ -164,6 +165,7 @@ export function Directory({ groups }: { groups: DirectoryGroup[] }) {
                 <option value="all">All tools ({liveCount() + devCount})</option>
               </select>
             </label>
+            ) : null}
             <label className={d.select}>
               <span>Sort</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>

@@ -96,20 +96,69 @@ check(rssLinks.length > 0 && rssLinks.every((l) => l.startsWith(SITE)), "RSS lin
 const KEY = readFileSync(new URL("./indexnow.mjs", import.meta.url), "utf8").match(/KEY = "([^"]+)"/)[1];
 check((await get(`${BASE}/${KEY}.txt`)).status === 200, "IndexNow key file is not served");
 
-// 7. Host variants (production only): every variant reaches the canonical URL in exactly one hop
+// 7. Host variants (production only): every variant reaches the canonical URL in one hop. The one accepted
+// exception (Zain, Nov 29, 2026): http://<bare> takes two, because Vercel upgrades to https before the domain
+// redirect. That exact chain passes and is reported; any other shape fails.
+const notes = [];
 if (PROD) {
+  const isRedirect = (r) => [301, 308].includes(r.status);
   for (const path of ["/", "/tools", "/services/seo-specialist-for-saas?utm_source=x"]) {
     const want = SITE + path;
     for (const variant of [`http://${BARE}`, `https://${BARE}`, `http://${SITE_HOST}`]) {
       const r = await get(variant + path);
-      const loc = r.headers.get("location") ?? "";
-      const ok = [301, 308].includes(r.status) && loc === want;
+      let loc = r.headers.get("location") ?? "";
+      let hops = 1;
+      if (variant === `http://${BARE}` && isRedirect(r) && loc === `https://${BARE}${path}`) {
+        const r2 = await get(loc);
+        loc = isRedirect(r2) ? r2.headers.get("location") ?? "" : "";
+        hops = 2;
+      }
+      const ok = isRedirect(r) && loc === want;
       const final = ok ? (await get(loc)).status : 0;
-      check(ok && final === 200, `${variant}${path}: ${r.status} -> ${loc} -> ${final} (expected one hop to ${want})`);
+      check(ok && final === 200, `${variant}${path}: ${r.status} -> ${loc} -> ${final} (expected ${want})`);
+      if (ok && hops === 2) notes.push(`${variant}${path}: 2 hops (accepted)`);
     }
   }
 }
 
+// 8. Index hygiene (Release 2): noindexed URLs stay live and crawlable but carry noindex,follow and stay out of
+// the sitemap. Indexable tools are in the sitemap. Query URLs canonicalize to the clean path. Tool counts agree.
+const NOINDEX_TOOLS = [...readFileSync(new URL("../lib/tools/indexable.ts", import.meta.url), "utf8").match(/new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+const changelogPaths = rssLinks.map((l) => l.slice(SITE.length)).filter((p) => /^\/changelog\/[^/]+$/.test(p));
+check(changelogPaths.length > 0, "no changelog entries found in the RSS feed");
+const noindexPaths = [...NOINDEX_TOOLS.map((s) => `/tools/${s}`), ...changelogPaths];
+const disallows = [...robotsTxt.split(/\n(?=User-Agent:)/i)].filter((g) => /User-Agent:\s*\*/i.test(g)).flatMap((g) => [...g.matchAll(/^Disallow:\s*(\S+)/gim)].map((m) => m[1]));
+const locSet = new Set(locs);
+async function noindexed(path) {
+  const r = await get(BASE + path);
+  check(r.status === 200, `${path}: noindexed page returns ${r.status}`);
+  if (r.status !== 200) return;
+  const h = await r.text();
+  const robots = pick(h, /<meta name="robots" content="([^"]+)"/);
+  check(/noindex/i.test(robots) && /(^|,\s*)follow/i.test(robots), `${path}: robots meta is "${robots}", expected noindex, follow`);
+  check(!locSet.has(SITE + path), `${path}: noindexed page is in the sitemap`);
+  check(!disallows.some((d) => path.startsWith(d)), `${path}: blocked by robots.txt`);
+}
+for (let i = 0; i < noindexPaths.length; i += 8) await Promise.all(noindexPaths.slice(i, i + 8).map(noindexed));
+console.log(`noindexed: ${noindexPaths.length} URLs (${NOINDEX_TOOLS.length} tools, ${changelogPaths.length} changelog entries)`);
+check(locSet.has(`${SITE}/changelog`), "/changelog is missing from the sitemap");
+
+for (const q of ["/blog?category=saas-growth", "/blog?page=2", "/tools?cat=seo"]) {
+  const r = await get(BASE + q);
+  if (r.status !== 200) continue;
+  const canonical = pick(await r.text(), /<link rel="canonical" href="([^"]+)"/);
+  check(same(canonical, SITE + q.split("?")[0]), `${q}: canonical ${canonical || "(none)"} is not the clean path`);
+}
+
+const hub = await (await get(`${BASE}/tools`)).text();
+const footerCount = Number((hub.match(/Free Tools<span[^>]*>(\d+)/) || [])[1]);
+const sitemapTools = locs.filter((l) => /\/tools\/[a-z0-9-]+$/.test(l) && !l.endsWith("/tools/seo")).length;
+check(!/In development \(/.test(hub), "/tools still offers an In development filter");
+check(footerCount === sitemapTools + NOINDEX_TOOLS.length, `footer tool count ${footerCount} != published tools ${sitemapTools + NOINDEX_TOOLS.length} (sitemap ${sitemapTools} + noindexed ${NOINDEX_TOOLS.length})`);
+const hubLinks = new Set([...hub.matchAll(/href="\/tools\/([a-z0-9-]+)"/g)].map((m) => m[1]));
+for (const s of NOINDEX_TOOLS) check(hubLinks.has(s), `/tools hub no longer links ${s}`);
+
+for (const n of notes) console.log(`note: ${n}`);
 console.log(`\n${passes} passed, ${fails.length} failed`);
 for (const f of fails) console.log(`  FAIL ${f}`);
 process.exit(fails.length ? 1 : 0);

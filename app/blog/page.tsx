@@ -62,8 +62,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const data = await getBlog(category, q, terms.join(" "), page);
   const cat = data.categories.find((c) => stegaClean(c.slug) === category);
   const pageSuffix = page > 1 ? ` | Page ${page}` : "";
-  // Category pages are real landing pages. Search results are not indexed.
-  const path = blogHref({ category: cat ? category : undefined, page });
+  // Query URLs (?category=, ?page=, ?q=) canonicalize to the clean /blog path (Nov 29, 2026). Search results are
+  // also noindex.
+  const path = "/blog";
   if (cat) {
     const name = stegaClean(cat.title);
     return buildMetadata({

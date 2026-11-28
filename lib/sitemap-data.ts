@@ -1,4 +1,5 @@
 import { fetchPublished } from "@/sanity/lib/fetch";
+import { isNoindexToolPath } from "./tools/indexable";
 import { SITEMAP_QUERY } from "@/sanity/lib/queries";
 import { CASE_STUDIES, caseStudyPath } from "@/app/case-studies/_data";
 import { ALL_TOOLS, TOOLS, toolPath } from "@/lib/tools/registry";
@@ -47,10 +48,11 @@ export async function siteUrls(): Promise<{ urls: SiteUrl[]; posts: BlogPost[] }
   const urls: SiteUrl[] = [
     ...SITE_PAGES.map((p) => ({ path: p.path, name: p.name, group: p.section, lastmod: dynamicDates[p.path] ?? lastmod[p.path], priority: p.priority })),
     ...CASE_STUDIES.map((c) => ({ path: caseStudyPath(c), name: c.name, group: "case-studies", lastmod: lastmod[caseStudyPath(c)], priority: 0.6 })),
-    ...toolUrls(),
+    // Tools marked not indexable (lib/tools/indexable.ts) stay on the human /sitemap page but not in sitemap.xml.
+    ...toolUrls().filter((u) => !isNoindexToolPath(u.path)),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, name: p.title, group: "blog", lastmod: day(p.date), priority: 0.6 })),
     ...authors.map((a) => ({ path: `/blog/author/${a.slug}`, name: a.slug, group: "blog-author", lastmod: day(a._updatedAt), priority: 0.3 })),
-    ...changelog.map((e) => ({ path: `/changelog/${e.slug}`, name: e.title, group: "changelog", lastmod: entryModified(e), priority: 0.4 })),
+    // Changelog entries are noindex,follow (Nov 29, 2026), so they are left out. /changelog itself stays listed.
   ];
   return { urls, posts };
 }

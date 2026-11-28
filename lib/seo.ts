@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isNoindexToolPath } from "./tools/indexable";
 
 const SITE_NAME = "Zain Ul Abdin";
 const TWITTER_HANDLE = "@zainnameen";
@@ -23,7 +24,9 @@ type BuildMetadataInput = {
 
 // Next.js replaces a parent's openGraph/twitter objects entirely when a page
 // defines them, so every page gets the full set from here.
-export function buildMetadata({ title, description, path, noindex, image = OG_IMAGE, type = "website", article }: BuildMetadataInput): Metadata {
+export function buildMetadata({ title, description, path, noindex: noindexInput, image = OG_IMAGE, type = "website", article }: BuildMetadataInput): Metadata {
+  // Tools marked not indexable in lib/tools/indexable.ts are noindex,follow wherever their page is built.
+  const noindex = noindexInput || isNoindexToolPath(path);
   return {
     title,
     description,

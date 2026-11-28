@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowIcon, MailIcon, LinkedInIcon } from "./icons";
 import { Img } from "./Img";
-import { TOOLS } from "@/lib/tools/registry";
+import { PUBLISHED_TOOL_COUNT } from "@/lib/tools/registry";
 
 // Four clear groups, left aligned. Every link here points to a live page.
 // Free tools are one link to the directory; the full tool list lives on /tools and /sitemap.
@@ -121,7 +121,7 @@ export default function Footer() {
                         {t === "Free Tools" ? (
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                             Free Tools
-                            <span style={{ padding: "2px 7px", borderRadius: 999, border: "1px solid #4A473F", fontSize: 11, fontWeight: 600, color: "#D3AE82" }}>{Object.keys(TOOLS).length}</span>
+                            <span style={{ padding: "2px 7px", borderRadius: 999, border: "1px solid #4A473F", fontSize: 11, fontWeight: 600, color: "#D3AE82" }}>{PUBLISHED_TOOL_COUNT}</span>
                           </span>
                         ) : (
                           t

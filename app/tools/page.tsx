@@ -65,7 +65,8 @@ const ToolLink = ({ slug }: { slug: string }) => (live(slug) ? <Link href={toolP
 export default function ToolsHub() {
   const groups: DirectoryGroup[] = HUB_CATEGORIES.map((c) => ({
     ...c,
-    tools: ALL_TOOLS.filter((t) => t.group === c.group && HUB_CARDS[t.slug]).map((t) => (t.linked ? card(t.slug) : { slug: t.slug, href: "", name: t.name, image: hubImage(t.slug), aliases: ALIASES[t.slug], ...HUB_CARDS[t.slug] })),
+    // Published tools only: tools still in development are not shown in the public directory.
+    tools: ALL_TOOLS.filter((t) => t.group === c.group && HUB_CARDS[t.slug] && t.linked).map((t) => card(t.slug)),
   })).filter((g) => g.tools.length);
   const featured = FEATURED.filter((f) => live(f.slug)).map((f) => ({ ...card(f.slug), description: f.text, cta: f.cta }));
   const groupFor = (slug: string) => HUB_CATEGORIES.find((c) => c.group === TOOLS[slug]?.group)?.label ?? "";
