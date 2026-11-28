@@ -1,7 +1,7 @@
 // Technical SEO regression checks. Read only: it fetches pages and never changes anything.
 //
 // Usage:
-//   node scripts/seo-regression.mjs <baseUrl> [--prod] [--bypass=<vercel protection bypass token>]
+//   node scripts/seo-regression.mjs <baseUrl> [--prod]
 //
 // <baseUrl> is where pages are fetched (a preview URL, http://localhost:3000 or the live site). Every check
 // compares against the canonical host in lib/site.ts. --prod adds the host variant checks (http/https,
@@ -15,7 +15,8 @@ const BARE = SITE_HOST.replace(/^www\./, "");
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000").replace(/\/$/, "");
 const PROD = args.includes("--prod");
-const BYPASS = (args.find((a) => a.startsWith("--bypass=")) ?? "").slice(9);
+// The Vercel protection bypass token comes only from the environment, so it never appears in a command or log.
+const BYPASS = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
 const HEADERS = { "user-agent": "Mozilla/5.0 (compatible; zainameen-seo-regression/1.0)", ...(BYPASS ? { "x-vercel-protection-bypass": BYPASS } : {}) };
 
 const fails = [];
