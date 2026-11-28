@@ -15,7 +15,10 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "browserslist": [
-    "defaults and supports es6-module"
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
   ],
   "dependencies": {
     "@sanity/image-url": "^2.1.1",

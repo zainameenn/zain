@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
     inlineCss: false,
     // Server source maps were about 67 MB of every deployment. Stack traces in logs are less readable without them.
     serverSourceMaps: false,
+    // The default chunking merged tool, blog and hub CSS modules into a 111 KB stylesheet the homepage loaded too
+    // (measured Nov 29, 2026). The graph strategy with a low request cost gives route specific CSS its own chunks.
+    cssChunking: { type: "graph", requestCost: 4000 },
   },
   productionBrowserSourceMaps: false,
   // The sitemap and changelog pages read content/changelog/*.md at request time on the server.

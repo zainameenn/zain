@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BgImage } from "./Img";
+import { useInView } from "./useInView";
 
 const BRANDS: { t: string; img?: string; h: string; w: string }[] = [
   { t: "Amoxt Solutions", img: "/assets/v9/l_amoxt.png", h: "30px", w: "130px" },
@@ -17,6 +18,8 @@ const BRANDS: { t: string; img?: string; h: string; w: string }[] = [
 
 export default function Companies() {
   const [running, setRunning] = useState(true);
+  // Starts moving once the strip is near the viewport, not during page load. Reduced motion stops it (globals.css).
+  const [stripRef, inView] = useInView<HTMLDivElement>();
   const loop = [...BRANDS, ...BRANDS];
 
   return (
@@ -25,6 +28,7 @@ export default function Companies() {
         Brands and products I&apos;ve worked with
       </p>
       <div
+        ref={stripRef}
         onMouseEnter={() => setRunning(false)}
         onMouseLeave={() => setRunning(true)}
         style={{
@@ -36,9 +40,10 @@ export default function Companies() {
           maskImage: "linear-gradient(90deg,transparent,#000 80px,#000 calc(100% - 80px),transparent)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", width: "max-content", animation: "zmarqL 34s linear infinite", animationPlayState: running ? "running" : "paused" }}>
+        <div style={{ display: "flex", alignItems: "center", width: "max-content", animation: "zmarqL 34s linear infinite", animationPlayState: running && inView ? "running" : "paused" }}>
           {loop.map((b, i) => (
-            <div key={i} style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", height: "clamp(104px,9vw,136px)", padding: "0 clamp(40px,4vw,64px)", background: "#F8F5EE" }}>
+            // The second copy only exists to make the loop seamless, so assistive tech skips it.
+            <div key={i} aria-hidden={i >= BRANDS.length || undefined} style={{ flex: "0 0 auto", display: "flex", alignItems: "center", justifyContent: "center", height: "clamp(104px,9vw,136px)", padding: "0 clamp(40px,4vw,64px)", background: "#F8F5EE" }}>
               {b.img ? (
                 <BgImage src={b.img} alt={b.t} fit="contain" style={{ display: "block", width: b.w, height: b.h, mixBlendMode: "multiply" }} />
               ) : (
