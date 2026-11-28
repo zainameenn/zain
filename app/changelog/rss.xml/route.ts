@@ -1,11 +1,12 @@
 import { CHANGELOG_CATEGORIES, publishedEntries } from "@/lib/changelog";
+import { SITE_URL } from "@/lib/site";
 
 // RSS 2.0 feed of published changelog entries, newest first. Built at deploy time, so it
 // always matches the published content files. Drafts never appear.
 
 export const dynamic = "force-static";
 
-const SITE = "https://www.zainameen.com";
+const SITE = SITE_URL;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rfc822 = (iso: string) => new Date(`${iso}T12:00:00Z`).toUTCString();
 

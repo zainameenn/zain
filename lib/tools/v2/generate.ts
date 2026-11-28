@@ -2,6 +2,7 @@ import registry from "./prompts.json";
 import { buildUtmUrl, computeCalendarSlots } from "./shared";
 import { fetchPageContent } from "./page-fetch";
 import { runAi } from "../ai/gateway";
+import { SITE_URL } from "@/lib/site";
 
 // Free tools v2 generation pipeline. Server only: the Gemini key never reaches the browser.
 // One result per request. Prompts, fields, limits and schemas all come from prompts.json (the registry).
@@ -207,7 +208,7 @@ async function callOpenRouter(system: string, parts: any[], schema: object, maxT
   try {
     res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, "HTTP-Referer": "https://www.zainameen.com/tools", "X-Title": "Zain Ameen free tools" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, "HTTP-Referer": `${SITE_URL}/tools`, "X-Title": "Zain Ameen free tools" },
       body: JSON.stringify({
         model: OPENROUTER_MODEL,
         messages: [

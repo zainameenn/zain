@@ -2,6 +2,7 @@ import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import { isIP } from "node:net";
+import { SITE_URL } from "@/lib/site";
 
 // Server only. Fetches one public URL for the canonical and redirect checkers without letting a
 // visitor reach private networks:
@@ -88,7 +89,7 @@ export function safeRequest(url: string, opts: { method?: "GET" | "HEAD"; maxByt
       {
         method: opts.method ?? "GET",
         lookup: guardedLookup as unknown as typeof dnsLookup,
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; ZainAmeenToolsChecker/1.0; +https://www.zainameen.com/tools)", Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Encoding": "identity" },
+        headers: { "User-Agent": `Mozilla/5.0 (compatible; ZainAmeenToolsChecker/1.0; +${SITE_URL}/tools)`, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "Accept-Encoding": "identity" },
         timeout: opts.timeoutMs ?? 8000,
         agent: false,
       },

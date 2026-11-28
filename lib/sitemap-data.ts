@@ -9,7 +9,7 @@ import LASTMOD from "@/lib/lastmod.json";
 // Every public, indexable URL on the site with its real last modified date (or none when unknown).
 // Shared by the XML sitemap and the human sitemap page, so the two can never disagree.
 
-export const SITE = "https://www.zainameen.com";
+export { SITE_URL as SITE } from "./site";
 
 export type SiteUrl = { path: string; name: string; group: string; lastmod?: string; priority: number };
 export type BlogPost = { title: string; slug: string; date: string };

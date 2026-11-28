@@ -1,7 +1,9 @@
 // Submits every URL in the live sitemap to IndexNow in one request.
 // Run by hand with `npm run indexnow`, only after changes are live.
 
-const HOST = "www.zainameen.com";
+import { readFileSync as readSiteFile } from "node:fs";
+const SITE_HOST = readSiteFile(new URL("../lib/site.ts", import.meta.url), "utf8").match(/SITE_HOST = "([^"]+)"/)[1];
+const HOST = SITE_HOST;
 const KEY = "a5ca31560734afab52b59f12df531343";
 const SITEMAP_URL = `https://${HOST}/sitemap.xml`;
 const ENDPOINT = "https://api.indexnow.org/indexnow";
