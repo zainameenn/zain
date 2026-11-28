@@ -6,8 +6,9 @@ import { JsonLd, breadcrumbList } from "@/app/blog/_components/JsonLd";
 import { CHANGELOG_CATEGORIES, entryModified, formatDate, getEntry, neighbours, publishedEntries, relatedEntries } from "@/lib/changelog";
 import { Markdown } from "../_components/Markdown";
 import s from "../changelog.module.css";
+import { SITE_URL } from "@/lib/site";
 
-const SITE = "https://www.zainameen.com";
+const SITE = SITE_URL;
 
 // Only published entries get a page. Anything else (drafts, typos) is a 404.
 export const dynamicParams = false;

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 // Everything is crawlable, including /llms.txt and the IndexNow key file.
 // Search engines and AI crawlers are also named explicitly so they're clearly welcome.
@@ -20,6 +21,6 @@ export default function robots(): MetadataRoute.Robots {
       // Others
       { userAgent: ["DuckAssistBot", "Amazonbot", "Meta-ExternalAgent", "MistralAI-User", "CCBot"], allow: "/" },
     ],
-    sitemap: "https://www.zainameen.com/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

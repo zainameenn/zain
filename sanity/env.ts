@@ -7,4 +7,4 @@ export const apiVersion = "2025-02-19";
 /** Where the embedded Studio lives on the site. */
 export const studioUrl = "/studio";
 
-export const SITE_URL = "https://www.zainameen.com";
+export { SITE_URL } from "@/lib/site";

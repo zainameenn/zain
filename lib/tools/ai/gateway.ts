@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { counterStore } from "./store";
+import { SITE_URL } from "@/lib/site";
 
 // The one gateway every OpenRouter powered tool goes through. Server only.
 //
@@ -189,7 +190,7 @@ async function callModel(model: ModelConfig, a: Attempt, timeoutMs: number): Pro
   try {
     res = await fetch(p.url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": "https://www.zainameen.com/tools", "X-Title": "Zain Ul Abdin free tools" },
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": `${SITE_URL}/tools`, "X-Title": "Zain Ul Abdin free tools" },
       body: JSON.stringify({
         model: model.model,
         ...model.extra,

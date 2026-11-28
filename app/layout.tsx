@@ -5,15 +5,16 @@ import { bodyFont, displayFont } from "./_design/fonts";
 import Navbar from "./HomeComponents/Navbar";
 import Footer from "./HomeComponents/Footer";
 import { identityGraph } from "@/lib/structuredData";
+import { SITE_URL } from "@/lib/site";
 
 // One type system for the whole site (November 2026): Lora for headings, Figtree for text, as on the tool pages.
 // The older font names (--nf-general-sans, --nf-serif, --nf-geist) point at these in globals.css.
 
 export const metadata: Metadata = {
-  authors: [{ name: "Zain Ul Abdin", url: "https://www.zainameen.com" }],
+  authors: [{ name: "Zain Ul Abdin", url: SITE_URL }],
   creator: "Zain Ul Abdin",
   publisher: "Zain Ul Abdin",
-  metadataBase: new URL("https://www.zainameen.com"),
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({

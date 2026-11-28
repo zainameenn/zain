@@ -14,8 +14,15 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
 try {
   if (git("rev-parse", "--is-shallow-repository") === "true") {
-    console.log("lastmod: shallow clone, keeping the committed lib/lastmod.json");
-    process.exit(0);
+    // Vercel clones with shallow history. Fetch the rest so dates come from real commits, not the build.
+    try {
+      execFileSync("git", ["fetch", "--unshallow", "--quiet"], { stdio: "ignore", timeout: 120000 });
+      console.log("lastmod: fetched full git history");
+    } catch {}
+    if (git("rev-parse", "--is-shallow-repository") === "true") {
+      console.log("lastmod: shallow clone and history could not be fetched, keeping the committed lib/lastmod.json");
+      process.exit(0);
+    }
   }
 } catch {
   console.log("lastmod: no git here, keeping the committed lib/lastmod.json");

@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
 import convertedImages from "./scripts/converted-images.json";
+import { SITE_URL } from "./lib/site";
+
+// Converted images whose .webp was later replaced by a recoloured "-forest" version (Nov 2026). Old URLs go
+// straight to the replacement. null means there is no replacement, so the old URL is not redirected and 404s.
+const REPLACED_IMAGES: Record<string, string | null> = {
+  "/assets/v9/g04.png": "/assets/v9/g04-forest.webp",
+  "/assets/v9/g08.png": "/assets/v9/g08-forest.webp",
+  "/assets/v9/g09.png": null,
+  "/assets/v9/g10.png": "/assets/v9/g10-forest.webp",
+  "/assets/v12/art-a.png": "/assets/v12/art-a-forest.webp",
+  "/assets/v12/art-b.png": "/assets/v12/art-b-forest.webp",
+};
 
 const nextConfig: NextConfig = {
   images: {
@@ -19,9 +31,10 @@ const nextConfig: NextConfig = {
     "/sitemap": ["./content/changelog/**/*"],
     "/changelog/**": ["./content/changelog/**/*"],
   },
-  // Old URLs permanently redirect to the new keyword URLs.
+  // Old URLs permanently redirect to the new keyword URLs. Destinations are absolute on the canonical host so a
+  // request on any host variant reaches the final URL in one hop. Next.js carries query strings over.
   async redirects() {
-    return [
+    const rules = [
       { source: "/services/seo", destination: "/services/seo-specialist-for-saas", permanent: true },
       { source: "/services/reddit-marketing", destination: "/services/reddit-marketing-specialist", permanent: true },
       { source: "/services/social-media-management", destination: "/services/social-media-marketing-specialist", permanent: true },
@@ -36,8 +49,11 @@ const nextConfig: NextConfig = {
       { source: "/insights/:slug", destination: "/blog/:slug", permanent: true },
       { source: "/work", destination: "/case-studies", permanent: true },
       // Illustrations converted from PNG to WebP (Oct 2026). Old image URLs keep working.
-      ...convertedImages.map((p: string) => ({ source: p, destination: p.replace(/\.png$/i, ".webp"), permanent: true })),
+      ...convertedImages
+        .filter((p: string) => REPLACED_IMAGES[p] !== null)
+        .map((p: string) => ({ source: p, destination: REPLACED_IMAGES[p] ?? p.replace(/\.png$/i, ".webp"), permanent: true })),
     ];
+    return rules.map((r) => ({ ...r, destination: `${SITE_URL}${r.destination}` }));
   },
 };
 

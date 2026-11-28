@@ -1,7 +1,8 @@
 // Turns a rendered page into Markdown for AI agents that send "Accept: text/markdown".
 // It reads the page's own HTML, so the Markdown always matches what people see.
 
-export const SITE_URL = "https://www.zainameen.com";
+import { SITE_URL } from "./site";
+export { SITE_URL };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…", middot: "·", rarr: "→", larr: "←", uarr: "↑", darr: "↓", times: "×" };
 

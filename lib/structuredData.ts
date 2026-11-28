@@ -1,7 +1,8 @@
 // Site-wide identity for search engines and AI agents: the website, Zain as a Person and
 // the business as an Organization. Only facts already shown on the site go in here.
 
-export const SITE = "https://www.zainameen.com";
+import { SITE_URL } from "./site";
+export const SITE = SITE_URL;
 export const PERSON_ID = `${SITE}/#person`;
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;

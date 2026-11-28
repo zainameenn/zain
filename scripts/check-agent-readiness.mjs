@@ -4,6 +4,8 @@
 // Usage: node scripts/check-agent-readiness.mjs [baseUrl]
 // Run against a production build: pnpm build && pnpm start, then
 // node scripts/check-agent-readiness.mjs http://localhost:3000
+import { readFileSync as readSiteFile } from "node:fs";
+const SITE_HOST = readSiteFile(new URL("../lib/site.ts", import.meta.url), "utf8").match(/SITE_HOST = "([^"]+)"/)[1];
 
 const BASE = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const PAGES = ["/", "/services", "/pricing", "/about", "/contact", "/case-studies", "/case-studies/blainy", "/case-studies/everdry", "/case-studies/virtarix", "/case-studies/loompad"];
@@ -54,7 +56,7 @@ check(llms.status === 200, `llms.txt: ${llms.status}`);
 check(/^## When to use$/m.test(llms.body), `has a "When to use" section`);
 check(["$499", "$1,199", "$1,499", "$1,999", "$3,999"].every((p) => llms.body.includes(p)), "lists starting prices from the site");
 check(llms.body.includes("hello@zainameen.com") && llms.body.includes("/contact"), "says how to get in touch");
-check(CASE_STUDIES.every((p) => llms.body.includes(`https://www.zainameen.com${p}`)), "links all four case studies");
+check(CASE_STUDIES.every((p) => llms.body.includes(`https://${SITE_HOST}${p}`)), "links all four case studies");
 check(/Not a good match/i.test(llms.body), "says who it's not right for");
 
 // 4. JSON-LD
@@ -93,7 +95,7 @@ check(listNodes.some((n) => isType(n, "BreadcrumbList")) && listNodes.some((n) =
 // 5. Sitemap and trust pages
 console.log("\n# Sitemap and trust pages");
 const sitemap = (await get("/sitemap.xml")).body;
-check(["/case-studies", ...CASE_STUDIES].every((p) => sitemap.includes(`https://www.zainameen.com${p}</loc>`)), "sitemap lists /case-studies and all four case studies");
+check(["/case-studies", ...CASE_STUDIES].every((p) => sitemap.includes(`https://${SITE_HOST}${p}</loc>`)), "sitemap lists /case-studies and all four case studies");
 for (const p of ["/about", "/contact"]) check((await get(p, "text/html")).status === 200, `${p} exists`);
 const privacy = await get("/privacy", "text/html");
 if (privacy.status === 200) pass("/privacy exists");

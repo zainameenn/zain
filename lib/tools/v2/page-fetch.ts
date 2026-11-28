@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { SITE_URL } from "@/lib/site";
 
 // Fetches a page for the SEO title and meta description tools. Server only.
 // SSRF guard: only http and https, every hop must resolve to a public address, at most 3 redirects,
@@ -29,7 +30,7 @@ export async function fetchPageContent(rawUrl: string): Promise<string> {
   let res: Response | null = null;
   for (let hop = 0; hop <= 3; hop++) {
     await assertPublic(url);
-    res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "user-agent": "zainameen-tools/1.0 (+https://www.zainameen.com/tools)" } });
+    res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "user-agent": `zainameen-tools/1.0 (+${SITE_URL}/tools)` } });
     const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
     if (!next) break;
     if (hop === 3) throw new Error("Too many redirects.");
