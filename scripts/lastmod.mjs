@@ -35,8 +35,21 @@ const pages = [...src.matchAll(/path: "([^"]+)"[^\n]*?files: \[([^\]]*)\]/g)].ma
 const caseSlugs = [...readFileSync("app/case-studies/_data/index.ts", "utf8").matchAll(/import \{ (\w+) \} from "\.\/(\w+)"/g)].map((m) => m[2]).filter((s) => s !== "types");
 const toolFiles = [...src.match(/TOOL_FILES = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((f) => f[1]);
 
+// With --staged (run by the pre-commit hook), files in the commit being made count as changed today, because
+// that commit is not in git history yet. Vercel builds from a shallow clone and keeps the committed file, so the
+// hook is what keeps the sitemap dates real.
+const STAGED = process.argv.includes("--staged") ? git("diff", "--cached", "--name-only").split("\n").filter(Boolean) : [];
+const TODAY = new Date().toLocaleDateString("en-CA");
+const touched = (files) => {
+  const hit = (f, s) => s === f || s.startsWith(f.replace(/\/$/, "") + "/");
+  const inc = files.filter((f) => !f.startsWith("!"));
+  const exc = files.filter((f) => f.startsWith("!")).map((f) => f.slice(1));
+  return STAGED.some((s) => inc.some((f) => hit(f, s)) && !exc.some((f) => hit(f, s)));
+};
+
 const lastChange = (files) => {
   if (!files.length) return null;
+  if (touched(files)) return TODAY;
   try {
     return git("log", "-1", "--format=%cs", "--", ...files.map((f) => (f.startsWith("!") ? `:(exclude,literal)${f.slice(1)}` : `:(literal)${f}`))) || null;
   } catch {
