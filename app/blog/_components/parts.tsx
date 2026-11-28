@@ -222,7 +222,7 @@ export function AuthorBox({ author }: { author: Author }) {
             <Link href={authorPath(author.slug)} style={{ fontFamily: "var(--nf-general-sans)", fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", color: "#202821" }}>
               {author.name}
             </Link>
-            {author.jobTitle ? <div style={{ marginTop: 2, fontSize: 14.5, color: "#687068" }}>{author.jobTitle}</div> : null}
+            {author.jobTitle ? <div style={{ marginTop: 2, fontSize: 14.5, color: "#4A524B" }}>{author.jobTitle}</div> : null}
           </div>
           {paragraphs(author.bio).map((p, i) => (
             <p key={i} style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: "#4A524B" }}>

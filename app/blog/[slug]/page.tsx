@@ -168,7 +168,7 @@ export default async function ArticlePage({ params }: Props) {
             {post.mainImage?.asset ? (
               <figure className={s.heroMedia}>
                 {/* Covers often carry text, so the whole image is shown in its own proportions, never cropped. */}
-                <SanityImage image={post.mainImage} sizes="(min-width: 1024px) 520px, 100vw" widths={[480, 640, 760, 1040, 1520]} priority className={s.heroImg} />
+                <SanityImage image={post.mainImage} sizes="(min-width: 1024px) 520px, (min-width: 640px) 100vw, 82vw" widths={[480, 640, 760, 1040, 1520]} priority className={s.heroImg} />
                 {post.mainImage.caption ? <figcaption>{post.mainImage.caption}</figcaption> : null}
               </figure>
             ) : null}
