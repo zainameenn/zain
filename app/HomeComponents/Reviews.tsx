@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { BgImage } from "./Img";
-import { useInView } from "./useInView";
 
 const MED = "clamp(300px,26vw,380px)";
 const BIG = "clamp(340px,34vw,500px)";
@@ -82,8 +81,6 @@ const REVIEWS = [
 
 export default function Reviews() {
   const [running, setRunning] = useState(true);
-  // Starts moving once the carousel is near the viewport, not during page load. Reduced motion stops it (globals.css).
-  const [stripRef, inView] = useInView<HTMLDivElement>();
   const loop = [...REVIEWS, ...REVIEWS];
 
   return (
@@ -92,7 +89,7 @@ export default function Reviews() {
         style={{ maxWidth: 816, margin: "0 auto", padding: "clamp(80px,8vw,112px) clamp(20px,4vw,48px) 0", textAlign: "center" }}
       >
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#D3AE82" }}>Client Feedback</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#B38842" }}>Client Feedback</div>
           <h2 style={{ textWrap: "balance", margin: "12px 0 0", fontFamily: "var(--nf-general-sans)", fontWeight: 600, fontSize: "clamp(34px,3.8vw,52px)", lineHeight: 1.04, letterSpacing: "-0.035em" }}>
             What Clients Say About <em style={{ fontFamily: "var(--nf-serif),serif", fontStyle: "italic", fontWeight: 400, letterSpacing: "-0.01em", fontSize: "1.1em" }}>Working With Me</em>
           </h2>
@@ -107,7 +104,6 @@ export default function Reviews() {
         </div>
       </div>
       <div
-        ref={stripRef}
         onMouseEnter={() => setRunning(false)}
         onMouseLeave={() => setRunning(true)}
         className="max-md:![-webkit-mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%_-_16px),transparent)] max-md:![mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%_-_16px),transparent)]"
@@ -118,14 +114,10 @@ export default function Reviews() {
           maskImage: "linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "stretch", width: "max-content", padding: "0 0 8px", animation: "zmarqR 58s linear infinite", animationPlayState: running && inView ? "running" : "paused" }}>
-          {loop.map((r, i) => {
-            // The second copy only exists to make the loop seamless: hidden from assistive tech and the tab order.
-            const copy = i >= REVIEWS.length;
-            return (
+        <div style={{ display: "flex", alignItems: "stretch", width: "max-content", padding: "0 0 8px", animation: "zmarqR 58s linear infinite", animationPlayState: running ? "running" : "paused" }}>
+          {loop.map((r, i) => (
             <figure
               key={i}
-              aria-hidden={copy || undefined}
               style={{
                 flex: "0 0 auto",
                 width: r.w,
@@ -143,7 +135,7 @@ export default function Reviews() {
                 <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#7F5F26" }}>
                   {r.src === "Upwork" ? "Upwork ★ 5.0" : "LinkedIn recommendation"}
                 </span>
-                <a href={r.link} target="_blank" rel="noreferrer" tabIndex={copy ? -1 : undefined} aria-label={`View ${r.name}'s original ${r.src === "Upwork" ? "Upwork review" : "LinkedIn recommendation"}`} className="max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 max-md:after:content-['']" style={{ fontSize: 12.5, color: "#4A524B", borderBottom: "1px solid #CBC5B7" }}>
+                <a href={r.link} target="_blank" rel="noreferrer" className="max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 max-md:after:content-['']" style={{ fontSize: 12.5, color: "#4A524B", borderBottom: "1px solid #CBC5B7" }}>
                   View original ↗
                 </a>
               </div>
@@ -160,8 +152,7 @@ export default function Reviews() {
                 </span>
               </figcaption>
             </figure>
-            );
-          })}
+          ))}
         </div>
       </div>
       <div style={{ height: "clamp(80px,8vw,112px)" }} />

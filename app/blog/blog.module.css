@@ -363,7 +363,7 @@
 .outlineToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .outlineToggle:focus-visible { outline: 2px solid #B38842; outline-offset: 2px; }
 .outlineToggleText { display: flex; flex-direction: column; min-width: 0; }
-.outlineToggleLabel { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #4A524B; }
+.outlineToggleLabel { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #687068; }
 .outlineToggleCurrent {
   overflow: hidden;
   font-size: 15px;

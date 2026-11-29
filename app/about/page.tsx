@@ -539,7 +539,7 @@ export default function AboutPage() {
       <section id="reviews" className="max-md:!mt-20" style={{ marginTop: "clamp(88px,8vw,112px)", background: "#174B3A", color: "#F2EFEA" }}>
         <div style={{ maxWidth: MAX, margin: "0 auto", padding: `clamp(80px,8vw,104px) ${PAD} 0` }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", margin: "0 auto", maxWidth: 900 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#D3AE82" }}>Client proof</div>
+            <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#B38842" }}>Client proof</div>
             <h2 className="max-md:!text-balance" style={{ margin: "12px 0 0", fontFamily: "var(--nf-general-sans)", fontWeight: 600, fontSize: "clamp(34px,3.4vw,50px)", lineHeight: 1.04, letterSpacing: "-0.035em" }}>
               What people say
               <em style={{ display: "block", marginTop: 6, fontFamily: "var(--nf-serif),serif", fontStyle: "italic", fontWeight: 400, letterSpacing: "-0.01em", fontSize: "1.08em", lineHeight: 1.05, color: "#D3AE82" }}>about working with me.</em>
@@ -563,7 +563,7 @@ export default function AboutPage() {
               <figure key={r.name} style={{ flex: "0 0 auto", width: "clamp(300px,26vw,380px)", margin: "0 16px 0 0", borderRadius: 20, background: r.bg, color: "#202821", padding: "clamp(24px,2.2vw,32px)", display: "flex", flexDirection: "column", gap: 20, scrollSnapAlign: "center" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#7F5F26" }}>{r.srcLabel}</span>
-                  <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={`View ${r.name}'s original ${r.src === "Upwork" ? "Upwork review" : "LinkedIn recommendation"}`} className="max-md:!whitespace-nowrap max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 max-md:after:content-['']" style={{ fontSize: 12.5, color: "#4A524B", borderBottom: "1px solid #CBC5B7" }}>
+                  <a href={r.link} target="_blank" rel="noopener noreferrer" className="max-md:!whitespace-nowrap max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3.5 max-md:after:content-['']" style={{ fontSize: 12.5, color: "#4A524B", borderBottom: "1px solid #CBC5B7" }}>
                     View original ↗
                   </a>
                 </div>
@@ -592,7 +592,7 @@ export default function AboutPage() {
         <div style={{ borderRadius: 28, background: "#174B3A", color: "#F2EFEA", padding: "clamp(40px,5vw,72px) clamp(24px,4vw,64px)", display: "grid", gap: "40px clamp(32px,5vw,72px)", alignItems: "stretch" }} className="md:!grid-cols-2">
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 32 }}>
             <div className="max-md:!text-center">
-              <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#D3AE82" }}>Outside the dashboard</div>
+              <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: "#B38842" }}>Outside the dashboard</div>
               <h2 className="max-md:!text-balance" style={{ margin: "14px 0 0", fontFamily: "var(--nf-general-sans)", fontWeight: 600, fontSize: "clamp(34px,3.4vw,50px)", lineHeight: 1.04, letterSpacing: "-0.035em" }}>
                 There&apos;s a person
                 <em style={{ display: "block", marginTop: 6, fontFamily: "var(--nf-serif),serif", fontStyle: "italic", fontWeight: 400, letterSpacing: "-0.01em", fontSize: "1.08em", lineHeight: 1.05, color: "#D3AE82" }}>behind the dashboards.</em>

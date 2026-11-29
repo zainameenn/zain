@@ -144,7 +144,7 @@ export const CASES = {
         visual={
           <Frame bg="#DCE8E6">
             <div style={{ position: "absolute", left: 24, top: 24, width: "calc(86% - 24px)", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(20,40,40,.1)", background: "#fff", boxShadow: "0 20px 40px -30px rgba(20,40,40,.5)" }}>
-              <Img loading="lazy" sizes="(max-width: 767px) 77vw, (max-width: 1023px) 86vw, 560px" src="/assets/site/blainy-gsc-full.jpg" alt="Blainy Google Search Console: 297K clicks, 25.3M impressions" style={{ display: "block", width: "100%" }} />
+              <Img loading="lazy" src="/assets/site/blainy-gsc-full.jpg" alt="Blainy Google Search Console: 297K clicks, 25.3M impressions" style={{ display: "block", width: "100%" }} />
             </div>
             <div style={{ position: "absolute", right: 24, bottom: 24, width: "56%", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(20,40,40,.12)", background: "#fff", boxShadow: "0 28px 56px -28px rgba(20,40,40,.55)" }}>
               <Img loading="lazy" src="/assets/site/blainy-bing-full.jpg" alt="Blainy Bing Webmaster Tools search performance" style={{ display: "block", width: "100%" }} />
