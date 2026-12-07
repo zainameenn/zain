@@ -7,6 +7,7 @@ import { ABOUT, COMMENT, HEADLINE, POST } from "./pages/linkedin";
 import { CALENDAR, MARKETING_PLAN } from "./pages/planning";
 import { META_DESCRIPTION, SEO_TITLE, UTM_BUILDER } from "./pages/seo";
 import { TOOL_META } from "./meta";
+import { copyOf, splitH1 } from "./copy";
 import { KIT, KIT_SLUGS, type KitSlug } from "./kit/content";
 import type { ToolGroup, ToolPage } from "./types";
 import { V3_PAGES } from "./v3/pages";
@@ -156,7 +157,28 @@ const LIVE = new Set([
   ...KIT_SLUGS,
 ]);
 // SEO titles and descriptions from lib/tools/meta.ts override the page configs.
-const WITH_META = PAGES.map((p) => (TOOL_META[p.slug] ? { ...p, metaTitle: TOOL_META[p.slug].title, metaDescription: TOOL_META[p.slug].description } : p));
+const WITH_META = PAGES.map((p) => (TOOL_META[p.slug] ? { ...p, metaTitle: TOOL_META[p.slug].title, metaDescription: TOOL_META[p.slug].description } : p)).map(withCopy);
+
+/**
+ * December 2026: page copy comes from lib/tools/copy (the master copy file). The H1, intro and FAQ are replaced,
+ * the old written sections ("Best practices", "Good to know" and the template's prose sections) give way to the
+ * master's question sections, which the templates render with ToolArticle. Tool UI, examples and art stay.
+ */
+function withCopy(p: ToolPage): ToolPage {
+  const c = copyOf(p.slug);
+  if (!c) return p;
+  const studio = p.studio
+    ? {
+        ...p.studio,
+        lede: c.intro,
+        sub: "",
+        sections: p.studio.sections
+          .filter((x) => !(x.kind === "practices" && x.eyebrow !== "Examples"))
+          .map((x) => (x.kind === "faq" ? { ...x, eyebrow: "FAQ", heading: c.faqHeading ?? "Questions, answered.", accent: undefined } : x)),
+      }
+    : undefined;
+  return { ...p, h1: splitH1(c.h1), heroDescription: c.intro, faqs: c.faqs, sections: [], studio };
+}
 // Tools that spend a metered data allowance. They go live automatically once a shared usage counter
 // (Upstash or Vercel KV) is configured, because without one the monthly caps can't be enforced.
 export const METERED = new Set(["core-web-vitals-checker", "long-tail-keyword-generator", "seo-question-generator", "serp-checker", "keyword-rank-checker", "people-also-ask-tool", "serp-features-checker", "local-serp-checker", "keyword-search-volume-checker", "keyword-difficulty-checker", "keyword-research-tool", "organic-keywords-finder", "website-traffic-checker", "seo-competitor-finder", "competitor-keyword-gap", "ai-overview-checker", "keyword-trends-tool", "bulk-keyword-rank-checker", "domain-comparison-tool"]);

@@ -21,6 +21,8 @@ import { hubImage } from "@/lib/tools/hub";
 import { Mark, PhoneFrame, ProfileScreen, initialsOf } from "./Phone";
 import { FacebookPostScreen, InstaPostScreen, TikTokVideoScreen, YouTubeResultsScreen } from "./PostScreen";
 import { StyleButton } from "./StyleButton";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { ToolArticle, ToolSources, articleCount, richText } from "../_components/ToolArticle";
 import s from "./studio.module.css";
 
 // The studio tool page: hero, the generator, then teaching sections built from the page config.
@@ -347,7 +349,7 @@ function Body({ section, tool }: { section: StudioSection; tool: ToolPage }) {
                 <h3 className={s.faqQ}>{f.q}</h3>
                 <span className={s.faqIcon} aria-hidden />
               </summary>
-              <p className={s.faqA}>{rich(f.a)}</p>
+              <p className={s.faqA}>{richText(f.a)}</p>
             </details>
           ))}
         </div>
@@ -393,7 +395,9 @@ export function StudioPage({ tool, jsonLd }: { tool: ToolPage; jsonLd: Record<st
   const studio = tool.studio!;
   const v2 = v2SpecForSlug(tool.slug);
   const cta = studio.sections.find((x) => x.kind === "cta");
-  const bands = studio.sections.filter((x) => x.kind !== "cta" && (x.kind !== "related" || x.tools.some((t) => TOOLS[t.slug])));
+  const bands = studio.sections
+    .map((x) => (x.kind === "related" ? { ...x, tools: relatedCards(tool.slug, x.tools).map((r) => ({ slug: r.slug, text: r.text, icon: x.tools.find((t) => t.slug === r.slug)?.icon ?? ("chat" as const) })) } : x))
+    .filter((x) => x.kind !== "cta" && (x.kind !== "related" || x.tools.some((t) => TOOLS[t.slug])));
   return (
     <main className={`${s.page} ${s.edFonts} ${displayFont.variable} ${bodyFont.variable}`}>
       <JsonLd data={jsonLd} />
@@ -404,15 +408,19 @@ export function StudioPage({ tool, jsonLd }: { tool: ToolPage; jsonLd: Record<st
             {tool.h1.regular} <em style={H1_ACCENT_STYLE}>{tool.h1.accent}</em>
           </h1>
           <p className={s.lede}>{rich(studio.lede)}</p>
-          <p className={s.sub}>{studio.sub}</p>
+          {studio.sub ? <p className={s.sub}>{studio.sub}</p> : null}
           <p className={s.trust}>{studio.trust}</p>
         </header>
         {studio.tool === "v3" ? <V3Generator slug={tool.slug} name={tool.name} /> : v2 ? <V2Tool spec={v2} skin={("skin" in studio ? studio.skin : undefined) ?? (studio.tool === "legacy" ? undefined : "instagram")} label={"label" in studio ? studio.label : undefined} /> : studio.tool === "legacy" ? <ToolWorkspace slug={tool.slug} ws={tool.workspace} /> : studio.tool === "caption" ? <CaptionStudio slug={tool.slug} ws={tool.workspace} label={studio.label} skin={studio.skin} noun={studio.noun} /> : <BioStudio slug={tool.slug} ws={tool.workspace} skin={studio.skin} label={studio.label} />}
       </div>
 
-      {bands.map((section, i) => {
+      <ToolArticle slug={tool.slug} look={{ band: (i) => (i % 2 === 0 ? `${s.band} ${s.bandWarm}` : s.band), inner: s.wrap, heading: s.h2 }} />
+
+      {bands.map((section, j) => {
+        const faqAt = bands.findIndex((x) => x.kind === "faq");
+        const i = j + articleCount(tool.slug) + (faqAt >= 0 && j > faqAt ? 1 : 0);
         const art = section.kind === "steps" ? (toolArt(tool.slug) ?? toolIllustration(tool.slug)) : null;
-        return (
+        return [
           <section key={i} className={i % 2 === 0 ? `${s.band} ${s.bandWarm}` : s.band}>
             <div className={s.wrap}>
               {art && section.kind === "steps" ? (
@@ -428,8 +436,9 @@ export function StudioPage({ tool, jsonLd }: { tool: ToolPage; jsonLd: Record<st
                 </>
               )}
             </div>
-          </section>
-        );
+          </section>,
+        ...(section.kind === "faq" ? [<ToolSources key="sources" slug={tool.slug} look={{ band: (i + 1) % 2 === 0 ? `${s.band} ${s.bandWarm}` : s.band, inner: s.wrap, heading: s.h2 }} />] : []),
+        ];
       })}
 
       {cta && cta.kind === "cta" ? (

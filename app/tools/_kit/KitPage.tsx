@@ -13,6 +13,9 @@ import { FlowSteps } from "../_components/Explainer";
 import t from "../_studio/edtool.module.css";
 import k from "./kit.module.css";
 import { ServiceCard } from "./ServiceCard";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { copyOf, splitH1 } from "@/lib/tools/copy";
+import { ToolArticle, ToolSources, plainText, richText } from "../_components/ToolArticle";
 
 // The shared page for the November 2026 tools batch. Section order: breadcrumbs, hero, the working tool,
 // how to use it, examples, the guide, one service card, FAQ, related tools. Headings are centred; long
@@ -34,7 +37,10 @@ const Head = ({ kicker, title, intro, id }: { kicker: string; title: ReactNode; 
 
 export function KitPage({ c, children, service }: { c: KitCopy; children: ReactNode; service?: ReactNode }) {
   const url = `${SITE_URL}${toolPath(c.slug)}`;
-  const related = c.related.filter((s) => TOOLS[s]);
+  const related = relatedCards(c.slug, c.related.map((x) => ({ slug: x }))).map((r) => r.slug);
+  const copy = copyOf(c.slug);
+  const h1 = copy ? splitH1(copy.h1) : null;
+  const faqs: [string, string][] = copy ? copy.faqs.map((x) => [x.q, plainText(x.a)]) : c.faqs;
   return (
     <EditorialPage>
       <JsonLd
@@ -48,7 +54,7 @@ export function KitPage({ c, children, service }: { c: KitCopy; children: ReactN
               { name: c.name, url },
             ]),
             { "@type": "WebApplication", name: c.name, url, description: c.description, applicationCategory: "BusinessApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, creator: { "@type": "Person", name: "Zain Ul Abdin", url: SITE_URL } },
-            { "@type": "FAQPage", mainEntity: c.faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+            { "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
           ],
         }}
       />
@@ -66,10 +72,10 @@ export function KitPage({ c, children, service }: { c: KitCopy; children: ReactN
           <div className={k.heroText}>
             <p className={e.eyebrow}>{c.category.label}</p>
             <h1 className={`${e.h1} ${t.h1}`}>
-              {c.name} <span className={t.accent}>(100% FREE)</span>
+              {h1 ? <>{h1.regular} <span className={t.accent}>{h1.accent}</span></> : <>{c.name} <span className={t.accent}>(100% FREE)</span></>}
             </h1>
-            <p className={k.sub}>{c.sub}</p>
-            <p className={e.lede}>{c.lede}</p>
+            {copy ? null : <p className={k.sub}>{c.sub}</p>}
+            <p className={e.lede}>{copy ? richText(copy.intro) : c.lede}</p>
             <p className={k.usage}>{c.usage}</p>
           </div>
           <div className={k.tool}>{children}</div>
@@ -103,6 +109,7 @@ export function KitPage({ c, children, service }: { c: KitCopy; children: ReactN
         </div>
       </section>
 
+      {copy ? <ToolArticle slug={c.slug} look={{ band: (n) => (n % 2 ? t.sec : t.band), inner: e.container, heading: e.h2 }} /> : (
       <div className={t.band}>
         <section className={t.sec} id="guide">
           <div className={e.container}>
@@ -131,6 +138,7 @@ export function KitPage({ c, children, service }: { c: KitCopy; children: ReactN
           </div>
         </section>
       </div>
+      )}
 
       {service ?? (c.service ? (
         <section className={t.sec} id="help">
@@ -144,11 +152,12 @@ export function KitPage({ c, children, service }: { c: KitCopy; children: ReactN
         <div className={`${e.container} ${e.faq}`}>
           <div>
             <p className={e.eyebrow}>Questions, answered</p>
-            <h2 className={e.h2}>Frequently asked <em className={e.emGreen}>questions</em></h2>
+            <h2 className={e.h2}>{copy?.faqHeading ?? <>Frequently asked <em className={e.emGreen}>questions</em></>}</h2>
           </div>
-          <FAQAccordion faqs={c.faqs.map(([q, a]) => [q, [a]] as [string, string[]])} />
+          <FAQAccordion faqs={faqs.map(([q, a]) => [q, [a]] as [string, string[]])} />
         </div>
       </section>
+      <ToolSources slug={c.slug} look={{ band: t.sec, inner: e.container, heading: e.h2 }} />
 
       {related.length ? (
         <div className={t.band}>

@@ -73,10 +73,10 @@ export const GROUP_COPY: Record<string, { heading: string; intro: string; picks:
     intro: "Better product listings start with accurate details. Make it easier for shoppers to understand what you're selling, whether that's an Etsy product or a Shopify collection.",
     picks: [
       ["etsy-title-generator", "Write concise, relevant listing titles."],
+      ["etsy-fee-calculator", "See what Etsy fees take from each sale."],
+      ["etsy-offsite-ads-calculator", "Work out what an Offsite Ads sale really costs."],
       ["product-description-generator", "Turn real product features into readable copy."],
       ["shopify-product-title-generator", "Clean up vague supplier titles."],
-      ["shopify-collection-description-generator", "Describe a collection with useful shopping context."],
-      ["etsy-shop-announcement-generator", "Explain an update without writing a long message."],
     ],
   },
   linkedin: {

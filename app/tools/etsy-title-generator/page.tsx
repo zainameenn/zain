@@ -7,10 +7,17 @@ import { SITE_URL } from "@/lib/markdown";
 import { buildMetadata } from "@/lib/seo";
 import t from "../_studio/edtool.module.css";
 import { ART as SECTION_ART } from "@/lib/tools/art";
-import { Explainer } from "../_components/Explainer";
+import { ArtImage } from "../_components/Explainer";
 import f from "../facebook-bio-generator/fb.module.css";
 import { EtsyTitleTool } from "./EtsyTitleTool";
 import s from "./etsy.module.css";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { copyOf, splitH1 } from "@/lib/tools/copy";
+import { ToolArticle, ToolSources, plainText, richText } from "../_components/ToolArticle";
+
+const COPY = copyOf("etsy-title-generator")!;
+const H1 = splitH1(COPY.h1);
+const ARTICLE_LOOK = { band: (n: number) => (n % 2 ? t.sec : t.band), inner: e.container, heading: e.h2 };
 
 // The Etsy Title Generator on its own route (it overrides app/tools/[slug] for this slug), built from the
 // October 30, 2026 brief. Same page pattern as the Facebook Bio Generator; titles come from /api/tools/etsy-title.
@@ -31,18 +38,7 @@ const SOCIALS = [
   { name: "X", href: "https://x.com/zainnameen", icon: "M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.57l11.1 14.44Z" },
 ];
 
-const FAQS: [string, string][] = [
-  ["What is an Etsy title generator?", "It's a tool that turns a product photo or a short description into title ideas for an Etsy listing. This one gives you three different wordings that you can edit, check against Etsy's 140 character limit and copy."],
-  ["How long can an Etsy title be?", "Etsy allows up to 140 characters. You don't have to use all of them. A shorter title that says clearly what the item is usually reads better, especially on a phone."],
-  ["What should come first in an Etsy title?", "What the item is, in the words a buyer would search. Search results and phones often cut titles short, so the first few words should make sense on their own."],
-  ["Can I generate a title from a product photo?", "Yes. Upload a JPG, PNG or WebP photo and the tool describes what it can clearly see, such as the type of item, colors and style. Add anything a photo can't show, like the material or size, in the optional details."],
-  ["Will the tool guess the material or size from my photo?", "No. A photo can't confirm whether a ring is solid gold or how big a print is. The tool only uses materials, sizes, personalization and similar facts when you type them in."],
-  ["Should I repeat keywords in my Etsy title?", "No. Repeating the same phrase makes a title harder to read and doesn't help buyers. Use each phrase once and put the extra phrases in your 13 tags and your listing attributes."],
-  ["What's the difference between Etsy titles and tags?", "The title is what buyers read in search results, so it should be a clear description. Tags are 13 short phrases of up to 20 characters each that help Etsy match your listing to searches. Attributes, like color and material, are chosen from Etsy's own lists."],
-  ["Does this tool show search volume or guarantee rankings?", "No. It doesn't claim search volumes or promise rankings. It helps you write a clear, accurate title. How a listing performs also depends on photos, price, reviews and many other things."],
-  ["Can I write titles in other languages?", "Yes. Open the optional details and choose Spanish, French, German, Italian, Dutch or Portuguese before you generate. Read the result through, since a native speaker may still prefer a small change."],
-  ["Is the Etsy Title Generator free? Is my photo stored?", "It's free and there's no sign in. Your photo and details are sent to an AI provider to write the titles and aren't stored by this site. Don't upload photos with personal information in them."],
-];
+const FAQS: [string, string][] = (copyOf("etsy-title-generator")?.faqs ?? []).map((x) => [x.q, plainText(x.a)]);
 
 const SECTION = ({ id, band, children }: { id?: string; band?: boolean; children: React.ReactNode }) => {
   const inner = (
@@ -96,12 +92,9 @@ export default function EtsyTitleGeneratorPage() {
           </nav>
           <p className={e.eyebrow}>Free ecommerce tools</p>
           <h1 className={`${e.h1} ${t.h1}`} style={{ marginLeft: "auto", marginRight: "auto", textAlign: "center" }}>
-            Free Etsy <span className={t.accent}>Title Generator</span>
+            {H1.regular} <span className={t.accent}>{H1.accent}</span>
           </h1>
-          <p className={e.lede} style={{ marginTop: 20 }}>
-            This free Etsy title generator turns a product photo or a short description into three clear listing titles. Add any details you know, edit the wording, then copy the one you like.
-          </p>
-          <p className={f.quote}>A clear title tells buyers what you sell before they even click.</p>
+          <p className={e.lede} style={{ marginTop: 20 }}>{richText(COPY.intro)}</p>
           <EtsyTitleTool />
         </div>
       </section>
@@ -120,79 +113,23 @@ export default function EtsyTitleGeneratorPage() {
           <Figure name="01-photo-to-title" alt="A product photo and a few details turning into three Etsy title options" />
         </div>
       </SECTION>
-
-      <SECTION id="what-is">
-        <Explainer art={SECTION_ART.etsyTitle} flip>
-          <p className={e.eyebrow}>The basics</p>
-          <h2 className={e.h2}>What is an Etsy <em className={e.emGreen}>title generator?</em></h2>
-          <p className={e.body} style={{ marginTop: 14 }}>An Etsy title generator helps you describe a product in the words buyers use when they search. Instead of staring at an empty title box, you start with three accurate options and make them yours.</p>
-          <p className={e.body} style={{ marginTop: 16 }}>
-            It doesn&apos;t replace knowing your product. You know the material, the size and who it&apos;s for. The tool helps you put those facts in a clear order, so the most important words come first.
-          </p>
-        </Explainer>
-      </SECTION>
-
-      <SECTION id="how-long" band>
-        <div className={f.split}>
+      <ToolArticle slug="etsy-title-generator" look={ARTICLE_LOOK} />
+      <SECTION id="figures">
+        <div style={{ display: "grid", gap: 32, justifyItems: "center" }}>
+          <ArtImage art={SECTION_ART.etsyTitle} />
           <Figure name="02-title-anatomy" alt="An Etsy title broken into parts: the item, key details, and optional extras, within 140 characters" />
-          <div>
-            <p className={e.eyebrow}>Length</p>
-            <h2 className={e.h2}>How long should an <em className={e.emGreen}>Etsy title be?</em></h2>
-            <p style={{ marginTop: 16 }}>Etsy allows up to <strong>140 characters</strong>. That&apos;s a limit, not a target.</p>
-            <p>A title that reads like a short description usually works better than one that fills every character. Start with the item, add the two or three details buyers check most, and stop when the title is clear.</p>
-            <p>The generator counts characters and words for each title. If a title reaches 15 words, you&apos;ll see a gentle note to consider trimming it.</p>
-          </div>
-        </div>
-      </SECTION>
-
-      <SECTION id="photo">
-        <div className={f.split}>
-          <div>
-            <p className={e.eyebrow}>Photo upload</p>
-            <h2 className={e.h2}>What a photo can and <em className={e.emGreen}>can&apos;t tell us</em></h2>
-            <p style={{ marginTop: 16 }}>A photo shows the type of item, its colors, its shape and its style. That&apos;s often enough for a good starting title.</p>
-            <p>It can&apos;t confirm the material, the exact size, whether something is handmade or what buyers can personalize. A brass ring and a gold ring can look the same on screen.</p>
-            <p className={f.focusLine}>So the tool only uses those facts when you type them in. Anything you add in the optional details takes priority over the photo.</p>
-          </div>
           <Figure name="05-photo-vs-confirmed-facts" alt="What a product photo shows, such as color and shape, compared with facts the seller must confirm, such as material and size" />
-        </div>
-      </SECTION>
-
-      <SECTION id="good-title" band>
-        <Head
-          kicker="Before and after"
-          title={<>What makes a <em className={e.emGreen}>good Etsy title?</em></>}
-          intro="Most weak titles are a pile of repeated keywords. A good one reads like a clear description a buyer can understand at a glance."
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.wide} src={`${ART}/03-before-and-after.svg`} alt="A keyword stuffed Etsy title rewritten into a short, clear title" width={1200} height={650} loading="lazy" decoding="async" />
-        <ul className={`${f.cards} ${f.cards3}`}>
-          {[
-            ["1", "Say what it is", "Name the item the way a buyer would search for it, in plain words."],
-            ["2", "Use real details", "Color, material, size and personalization help buyers pick the right listing, as long as they're true."],
-            ["3", "Each phrase once", "Repeating a phrase doesn't help buyers. Put extra phrases in your tags instead."],
-          ].map(([i, h, p]) => (
-            <li key={h} className={f.card}>
-              <span className={f.icon} aria-hidden="true">{i}</span>
-              <h3>{h}</h3>
-              <p>{p}</p>
-            </li>
-          ))}
-        </ul>
-      </SECTION>
-
-      <SECTION id="first-words">
-        <div className={f.split}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={s.wide} src={`${ART}/03-before-and-after.svg`} alt="A keyword stuffed Etsy title rewritten into a short, clear title" width={1200} height={650} loading="lazy" decoding="async" />
           <Figure name="04-search-result-preview" alt="An Etsy style search result where only the first words of a long title are visible" />
-          <div>
-            <p className={e.eyebrow}>The first few words</p>
-            <h2 className={e.h2}>Why the first words <em className={e.emGreen}>matter most</em></h2>
-            <p style={{ marginTop: 16 }}>In search results, and especially on phones, buyers often see only the start of a title before it&apos;s cut short.</p>
-            <p>If those first words say &ldquo;Gorgeous Unique Must Have Gift&rdquo;, nobody knows what you&apos;re selling. If they say &ldquo;Gold Hoop Earrings&rdquo;, they know straight away.</p>
-            <p>That&apos;s why every title from this generator starts with the item itself. The preview under your results shows roughly how much of each title fits.</p>
-          </div>
+          <Figure name="06-title-tags-attributes" alt="How an Etsy title, 13 tags and listing attributes each do a different job" />
         </div>
       </SECTION>
+
+
+
+
+
 
       <SECTION id="examples" band>
         <Head kicker="Examples" title={<>Etsy title examples <em className={e.emGreen}>by product type</em></>} intro="Original examples to show the pattern. Use the details of your own product, not these." />
@@ -225,39 +162,7 @@ export default function EtsyTitleGeneratorPage() {
         <p className={e.small} style={{ textAlign: "center", marginTop: 16 }}>Only add a size, material or occasion when it&apos;s true for your item.</p>
       </SECTION>
 
-      <SECTION id="titles-tags">
-        <div className={f.split}>
-          <div>
-            <p className={e.eyebrow}>Three different jobs</p>
-            <h2 className={e.h2}>Etsy titles vs. tags vs. <em className={e.emGreen}>descriptions</em></h2>
-            <p style={{ marginTop: 16 }}><strong>Your title</strong> is what buyers read in search results. Keep it clear and descriptive.</p>
-            <p><strong>Your tags</strong> are 13 short phrases, up to 20 characters each. They&apos;re the right place for the extra ways people search: synonyms, occasions and styles.</p>
-            <p><strong>Your attributes</strong>, like color and material, are chosen from Etsy&apos;s own lists, so you don&apos;t need to squeeze them all into the title.</p>
-            <p><strong>Your description</strong> gives the full detail: sizes, care, what&apos;s included and how personalization works.</p>
-          </div>
-          <Figure name="06-title-tags-attributes" alt="How an Etsy title, 13 tags and listing attributes each do a different job" />
-        </div>
-      </SECTION>
 
-      <SECTION id="mistakes" band>
-        <Head kicker="Easy to fix" title={<>Common Etsy title <em className={e.emGreen}>mistakes</em></>} intro="A few small changes usually make the biggest difference." />
-        <ul className={`${f.cards} ${f.cards2}`}>
-          {[
-            ["01", "Repeating the same keyword", "\"Desk Mat Desk Pad Desk Mat\" reads like spam. Say it once and use tags for the rest."],
-            ["02", "Starting with filler words", "\"Gorgeous Unique Must Have\" tells buyers nothing. Start with the item."],
-            ["03", "Claiming things that aren't true", "Don't write \"solid gold\" or \"handmade\" unless it is. Wrong details lead to returns and bad reviews."],
-            ["04", "Using every character", "140 is the limit, not the goal. A shorter title is easier to read on a phone."],
-            ["05", "ALL CAPS and symbols", "Capitals, stars and lines between words make a title harder to read."],
-            ["06", "Brand names you don't own", "Using another brand's name to borrow its searches can get a listing removed."],
-          ].map(([l, h, p]) => (
-            <li key={h} className={f.card}>
-              <span className={f.label}>{l}</span>
-              <h3>{h}</h3>
-              <p>{p}</p>
-            </li>
-          ))}
-        </ul>
-      </SECTION>
 
       <section id="faq" className={t.sec}>
         <div className={`${e.container} ${e.faq}`}>
@@ -269,15 +174,16 @@ export default function EtsyTitleGeneratorPage() {
           <FAQAccordion faqs={FAQS.map(([q, a]) => [q, [a]] as [string, string[]])} />
         </div>
       </section>
+      <ToolSources slug="etsy-title-generator" look={{ band: t.sec, inner: e.container, heading: e.h2 }} />
 
       <SECTION id="related-tools" band>
         <Head kicker="Keep building your shop" title={<>More free tools <em className={e.emGreen}>for Etsy sellers</em></>} intro="Once your title is sorted, these can help with the rest of your listing and shop." />
-        <ul className={`${f.cards} ${f.cards3}`}>
-          {[
-            ["Etsy", "Etsy Shop Name Generator", "Find a shop name that fits what you make and is easy to remember.", "/tools/etsy-shop-name-generator"],
-            ["Listings", "Product Description Generator", "Write a clear description to go with your new title.", "/tools/product-description-generator"],
-            ["Pricing", "Etsy Fee Calculator", "See what Etsy fees take from each sale before you set a price.", "/tools/etsy-fee-calculator"],
-          ].map(([l, h, p, href]) => (
+        <ul className={`${f.cards} ${f.cards2}`}>
+          {relatedCards("etsy-title-generator", [
+            { slug: "etsy-shop-name-generator", text: "Find a shop name that fits what you make and is easy to remember." },
+            { slug: "product-description-generator", text: "Write a clear description to go with your new title." },
+            { slug: "etsy-fee-calculator", text: "See what Etsy fees take from each sale before you set a price." },
+          ]).map((r) => [r.label, r.name, r.text, r.href]).map(([l, h, p, href]) => (
             <li key={h} className={`${f.card} ${t.card}`} style={{ display: "block" }}>
               <span className={f.label}>{l}</span>
               <h3>{h}</h3>

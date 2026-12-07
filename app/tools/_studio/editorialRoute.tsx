@@ -1,3 +1,4 @@
+import { copyOf } from "@/lib/tools/copy";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { breadcrumbList } from "@/app/blog/_components/JsonLd";
@@ -46,7 +47,7 @@ export function editorialRoute(slug: string) {
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           creator: { "@type": "Person", name: "Zain Ul Abdin", url: SITE_URL },
         },
-        { "@type": "FAQPage", mainEntity: c.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })) },
+        { "@type": "FAQPage", mainEntity: (copyOf(c.slug)?.faqs ?? c.faqs).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })) },
       ],
     };
     return <EditorialToolPage c={c} jsonLd={jsonLd} />;
