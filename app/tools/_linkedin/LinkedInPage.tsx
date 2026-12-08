@@ -12,6 +12,9 @@ import { Explainer } from "../_components/Explainer";
 import f from "../facebook-bio-generator/fb.module.css";
 import l from "./linkedin.module.css";
 import { LinkedInTool } from "./LinkedInTool";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { copyOf, splitH1 } from "@/lib/tools/copy";
+import { ToolArticle, ToolSources, plainText, richText } from "../_components/ToolArticle";
 
 // The page layout the six LinkedIn tools share (November 2026 package): tool first, then how it works,
 // the practical guide with the four SVGs, examples, mistakes, FAQs, related tools and the social CTA.
@@ -94,6 +97,10 @@ const Illustration = ({ kind, fig }: { kind: LinkedInKind; fig: Figure }) => (
 export function LinkedInPage({ c }: { c: LinkedInCopy }) {
   const tool = LINKEDIN_TOOLS[c.kind];
   const url = `${SITE_URL}/tools/${tool.slug}`;
+  const copy = copyOf(tool.slug);
+  const h1 = copy ? splitH1(copy.h1) : { regular: c.h1[0], accent: c.h1[1] };
+  const faqs = copy ? copy.faqs.map((x) => [x.q, [plainText(x.a)]] as [string, string[]]) : c.faqs.map(([q, a]) => [q, [a]] as [string, string[]]);
+  const look = { band: (n: number) => (n % 2 ? t.band : t.sec), inner: `${e.container} ${l.prose}`, heading: e.h2 };
   return (
     <EditorialPage>
       <JsonLd
@@ -121,9 +128,9 @@ export function LinkedInPage({ c }: { c: LinkedInCopy }) {
           </nav>
           <p className={e.eyebrow}>Free LinkedIn tools</p>
           <h1 className={`${e.h1} ${t.h1}`} style={{ marginLeft: "auto", marginRight: "auto", textAlign: "center" }}>
-            {c.h1[0]} <span className={t.accent}>{c.h1[1]}</span>
+            {h1.regular} <span className={t.accent}>{h1.accent}</span>
           </h1>
-          <p className={e.lede} style={{ marginTop: 20 }}>{c.lede}</p>
+          <p className={e.lede} style={{ marginTop: 20 }}>{copy ? richText(copy.intro) : c.lede}</p>
           <LinkedInTool kind={c.kind} />
         </div>
       </section>
@@ -154,7 +161,12 @@ export function LinkedInPage({ c }: { c: LinkedInCopy }) {
         </Explainer>
       </Section>
 
-      {c.guide.map((g, i) => (
+      {copy ? <ToolArticle slug={tool.slug} look={look} /> : null}
+      {copy ? c.guide.filter((g) => g.fig).map((g) => (
+        <Section key={g.h}>
+          <Illustration kind={c.kind} fig={g.fig!} />
+        </Section>
+      )) : c.guide.map((g, i) => (
         <Section key={g.h} id={`guide-${i + 1}`} band={i % 2 === 0}>
           <div className={l.prose}>
             <Head kicker={i === 0 ? "The practical guide" : "Guide"} title={accent(g.h)} />
@@ -179,7 +191,7 @@ export function LinkedInPage({ c }: { c: LinkedInCopy }) {
         <Illustration kind={c.kind} fig={c.figures.examples} />
       </Section>
 
-      <Section id="mistakes" band>
+      {copy ? null : <Section id="mistakes" band>
         <Head kicker="Common mistakes" title={<>Mistakes to {accent("avoid")}</>} />
         <ul className={`${f.cards} ${f.cards2}`} style={{ textAlign: "left" }}>
           {c.mistakes.map(([h, p]) => (
@@ -189,27 +201,28 @@ export function LinkedInPage({ c }: { c: LinkedInCopy }) {
             </li>
           ))}
         </ul>
-      </Section>
+      </Section>}
 
       <section id="faq" className={t.sec}>
         <div className={`${e.container} ${e.faq}`}>
           <div>
             <p className={e.eyebrow}>Questions, answered</p>
-            <h2 className={e.h2}>Frequently asked <em className={e.emGreen}>questions</em></h2>
+            <h2 className={e.h2}>{copy?.faqHeading ?? <>Frequently asked <em className={e.emGreen}>questions</em></>}</h2>
           </div>
-          <FAQAccordion faqs={c.faqs.map(([q, a]) => [q, [a]] as [string, string[]])} />
+          <FAQAccordion faqs={faqs} />
         </div>
       </section>
+      <ToolSources slug={tool.slug} look={{ band: t.sec, inner: `${e.container} ${l.prose}`, heading: e.h2 }} />
 
       <Section id="related-tools" band>
         <Head kicker="Related free tools" title={<>More free {accent("LinkedIn tools")}</>} intro="Each one does a separate job on your profile." />
         <ul className={`${f.cards} ${f.cards3}`}>
-          {RELATED.filter((k) => k !== c.kind).map((k) => (
-            <li key={k} className={`${f.card} ${t.card}`} style={{ display: "block" }}>
+          {relatedCards(tool.slug, RELATED.filter((k) => k !== c.kind).map((k) => ({ slug: LINKEDIN_TOOLS[k].slug, text: RELATED_TEXT[k] }))).map((r) => (
+            <li key={r.slug} className={`${f.card} ${t.card}`} style={{ display: "block" }}>
               <span className={f.label}>LinkedIn</span>
-              <h3>{LINKEDIN_TOOLS[k].name}</h3>
-              <p>{RELATED_TEXT[k]}</p>
-              <Link href={`/tools/${LINKEDIN_TOOLS[k].slug}`} className={t.cardLink}>Open the tool <span aria-hidden="true">→</span></Link>
+              <h3>{r.name}</h3>
+              <p>{r.text}</p>
+              <Link href={r.href} className={t.cardLink}>Open the tool <span aria-hidden="true">→</span></Link>
             </li>
           ))}
         </ul>

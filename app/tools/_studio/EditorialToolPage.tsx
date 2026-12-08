@@ -10,6 +10,9 @@ import { toolArt } from "@/lib/tools/art";
 import { Explainer, FlowSteps } from "../_components/Explainer";
 import type { NewToolContent } from "@/lib/tools/v3/content-types";
 import { SeoWidget } from "./SeoWidget";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { copyOf, splitH1 } from "@/lib/tools/copy";
+import { ToolArticle, ToolSources, plainText, richText } from "../_components/ToolArticle";
 import s from "./studio.module.css";
 import t from "./edtool.module.css";
 
@@ -41,8 +44,11 @@ const WIDGET_TOKENS = {
 const rich = (text: string) => text.replace(/\*\*([^*]+)\*\*/g, "$1");
 
 export function EditorialToolPage({ c, jsonLd }: { c: NewToolContent; jsonLd: Record<string, unknown> }) {
-  const related = c.related.filter((r) => TOOLS[r.slug]);
+  const related = relatedCards(c.slug, c.related);
   const art = toolArt(c.slug);
+  const copy = copyOf(c.slug);
+  const h1 = copy ? splitH1(copy.h1) : null;
+  const faqs = copy ? copy.faqs.map((f) => [f.q, [plainText(f.a)]] as [string, string[]]) : c.faqs.map((f) => [f.q, [f.a]] as [string, string[]]);
   return (
     <EditorialPage>
       <JsonLd data={jsonLd} />
@@ -58,9 +64,9 @@ export function EditorialToolPage({ c, jsonLd }: { c: NewToolContent; jsonLd: Re
           </nav>
           <p className={e.eyebrow}>Free SEO tool</p>
           <h1 className={`${e.h1} ${t.h1}`}>
-            {c.name} <span className={t.accent}>(100% FREE)</span>
+            {h1 ? <>{h1.regular} <span className={t.accent}>{h1.accent}</span></> : <>{c.name} <span className={t.accent}>(100% FREE)</span></>}
           </h1>
-          <p className={e.lede} style={{ marginTop: 20 }}>{c.lede}</p>
+          <p className={e.lede} style={{ marginTop: 20 }}>{copy ? richText(copy.intro) : c.lede}</p>
           <p className={t.trust}>{c.trust}</p>
           <div className={`${s.page} ${t.workspace}`} style={WIDGET_TOKENS}>
             <SeoWidget slug={c.slug} />
@@ -114,6 +120,7 @@ export function EditorialToolPage({ c, jsonLd }: { c: NewToolContent; jsonLd: Re
         </section>
       </div>
 
+      {copy ? <ToolArticle slug={c.slug} look={{ band: (n) => (n % 2 ? t.band : t.sec), inner: e.container, heading: e.h2 }} /> : (
       <section className={t.sec}>
         <div className={`${e.container} ${t.center}`}>
           <p className={e.eyebrow}>Good to know</p>
@@ -128,16 +135,18 @@ export function EditorialToolPage({ c, jsonLd }: { c: NewToolContent; jsonLd: Re
           </ul>
         </div>
       </section>
+      )}
 
       <section className={t.sec}>
         <div className={`${e.container} ${e.faq}`}>
           <div>
             <p className={e.eyebrow}>FAQ</p>
-            <h2 className={e.h2}>Questions, <em className={e.emGreen}>answered.</em></h2>
+            <h2 className={e.h2}>{copy?.faqHeading ?? <>Questions, <em className={e.emGreen}>answered.</em></>}</h2>
           </div>
-          <FAQAccordion faqs={c.faqs.map((f) => [f.q, [f.a]] as [string, string[]])} />
+          <FAQAccordion faqs={faqs} />
         </div>
       </section>
+      <ToolSources slug={c.slug} look={{ band: t.sec, inner: e.container, heading: e.h2 }} />
 
       {related.length ? (
         <div className={t.band}>

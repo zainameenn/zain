@@ -8,10 +8,17 @@ import { buildMetadata } from "@/lib/seo";
 import { LINK_SOCIAL_MEDIA_SERVICE } from "@/lib/tools/links";
 import t from "../_studio/edtool.module.css";
 import { ART as SECTION_ART } from "@/lib/tools/art";
-import { Explainer } from "../_components/Explainer";
+import { ArtImage } from "../_components/Explainer";
 import f from "../facebook-bio-generator/fb.module.css";
 import y from "./ytname.module.css";
 import { ChannelNameTool } from "./ChannelNameTool";
+import { relatedCards } from "@/lib/tools/copy/relatedCards";
+import { copyOf, splitH1 } from "@/lib/tools/copy";
+import { ToolArticle, ToolSources, plainText, richText } from "../_components/ToolArticle";
+
+const COPY = copyOf("youtube-channel-name-generator")!;
+const H1 = splitH1(COPY.h1);
+const ARTICLE_LOOK = { band: (n: number) => (n % 2 ? t.sec : t.band), inner: e.container, heading: e.h2 };
 
 // The YouTube Channel Name Generator on its own route (it overrides app/tools/[slug] for this slug), built
 // from the November 1, 2026 brief and page copy. Names come from /api/tools/yt-channel-name.
@@ -32,21 +39,7 @@ const SOCIALS = [
   { name: "X", href: "https://x.com/zainnameen", icon: "M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.57l11.1 14.44Z" },
 ];
 
-const FAQS: [string, string][] = [
-  ["Is this YouTube channel name generator free?", "Yes. It's free to use with no signup, with fair use limits to keep it running for everyone."],
-  ["Can two channels share the same display name?", "Yes. Display names are not unique on YouTube. The @handle is designed to be unique, which is why every channel has its own."],
-  ["What is the YouTube handle character limit?", "Normally 3 to 30 characters, with different limits for some writing systems. Handles can use letters, numbers, underscores, hyphens and periods. Check YouTube's current handle rules in its help article on handles."],
-  ["Does the generator check handle availability?", "No. Treat every handle suggestion as unverified until you check it on YouTube. Each handle in your results links to its youtube.com address, so you can see whether a channel already uses it, and YouTube Studio tells you for certain when you try to claim it."],
-  ["Can a name guarantee subscribers?", "No. A useful name helps people understand the channel, but your videos and how well they fit your audience matter far more."],
-  ["Can I generate gaming or kids channel names?", "Yes. Select the topic and audience. Avoid confusing names or anything that suggests an official connection to a game, studio or brand. Kids channel names are kept friendly and simple."],
-  ["Is there a free way to start a YouTube channel?", "Yes. Creating a standard YouTube channel doesn't require a paid plan. This generator creates name ideas, not the channel itself."],
-  ["Can I use an existing company name?", "Only if you have the right to use it. Avoid names that are confusingly similar to another brand or channel."],
-  ["Do I need the exact keyword in my channel name?", "No. Clarity matters, but keyword stuffing often makes a name awkward. Your video titles and channel description are better places for search terms."],
-  ["How do I change my YouTube channel name?", "Open YouTube Studio, go to Customization, then Profile, edit the name and publish the change. YouTube limits how often you can change it, so pick carefully."],
-  ["Can I get names in Urdu, Hindi or Spanish?", "Yes. Choose the name language before you generate. Hindi and Urdu names are written in Roman script, the way most creators write them, so they also work as handles."],
-  ["What about logos, banners and descriptions?", "Those are separate tasks. This is a text name generator, so it doesn't make graphics. For the written parts, try the YouTube Description Generator."],
-  ["Is my information stored?", "No. What you type is sent to an AI provider (Google Gemini) to write the names and isn't stored by this site. Don't enter private information."],
-];
+const FAQS: [string, string][] = (copyOf("youtube-channel-name-generator")?.faqs ?? []).map((x) => [x.q, plainText(x.a)]);
 
 const EXAMPLES: [string, string, string, string][] = [
   ["Gaming channel", "Retro console repairs and forgotten games", "Cartridge Club", "@cartridgeclub (check availability)"],
@@ -105,11 +98,9 @@ export default function YouTubeChannelNameGeneratorPage() {
           </nav>
           <p className={e.eyebrow}>Free YouTube tools</p>
           <h1 className={`${e.h1} ${t.h1}`} style={{ marginLeft: "auto", marginRight: "auto", textAlign: "center" }}>
-            Free YouTube Channel <span className={t.accent}>Name Generator</span>
+            {H1.regular} <span className={t.accent}>{H1.accent}</span>
           </h1>
-          <p className={e.lede} style={{ marginTop: 20 }}>
-            Free YouTube channel name generator for a name that&apos;s easy to remember and feels right for what you want to publish. It doesn&apos;t need to explain every video you&apos;ll ever make. Choose your niche and style, and get five channel name ideas with matching @handle suggestions and a short reason for each. Edit and copy the ones worth checking.
-          </p>
+          <p className={e.lede} style={{ marginTop: 20 }}>{richText(COPY.intro)}</p>
           <ChannelNameTool />
         </div>
       </section>
@@ -131,6 +122,14 @@ export default function YouTubeChannelNameGeneratorPage() {
         </ul>
         <Figure name="01-workflow" alt="Name idea to channel identity: choose your niche, generate name ideas, check the YouTube handle, and choose a name you can grow with." />
       </SECTION>
+      <ToolArticle slug="youtube-channel-name-generator" look={ARTICLE_LOOK} />
+      <SECTION id="figures">
+        <div style={{ display: "grid", gap: 32, justifyItems: "center" }}>
+          <ArtImage art={SECTION_ART.youtubeChannelName} />
+          <Figure name="02-rules" alt="Name vs handle: the channel name is the visible display name, and the @handle is your unique profile identifier." />
+          <Figure name="04-checklist" alt="The decision checklist: easy to say and spell, relevant but not restrictive, not confusingly similar, handle and trademarks checked." />
+        </div>
+      </SECTION>
 
       <SECTION id="what-you-get">
         <Head kicker="Your results" title={<>What you get, and <em className={e.emGreen}>how to use it</em></>} />
@@ -149,49 +148,10 @@ export default function YouTubeChannelNameGeneratorPage() {
         </ul>
       </SECTION>
 
-      <SECTION id="good-name" band>
-        <Explainer art={SECTION_ART.youtubeChannelName}>
-          <p className={e.eyebrow}>Practical guide</p>
-          <h2 className={e.h2}>What makes a good <em className={e.emGreen}>YouTube channel name?</em></h2>
-          <p className={e.body} style={{ marginTop: 16 }}>A good name is easy to hear, say and type. It gives viewers a clue about your content without boxing you into one tiny subject. For a channel about quick home meals, Pocket Kitchen is clearer than a string of unrelated words.</p>
-        </Explainer>
-      </SECTION>
 
-      <SECTION id="name-vs-handle">
-        <div className={y.prose}>
-          <Head kicker="Two different things" title={<>Channel name vs <em className={e.emGreen}>YouTube handle</em></>} />
-          <p className={e.body} style={{ marginTop: 16 }}>
-            Your channel name is the display name. Your handle is a unique identifier beginning with @. A typical handle is 3 to 30 characters, with different limits for some writing systems (see YouTube&apos;s{" "}
-            <a href="https://support.google.com/youtube/answer/11585688" target="_blank" rel="noopener noreferrer">help article on handles</a>). A generated handle is an idea, not proof that it is available.
-          </p>
-        </div>
-        <Figure name="02-rules" alt="Name vs handle: the channel name is the visible display name, and the @handle is your unique profile identifier." />
-      </SECTION>
 
-      <SECTION id="own-name" band>
-        <div className={y.prose}>
-          <Head kicker="Personal or brand" title={<>Should you use <em className={e.emGreen}>your own name?</em></>} />
-          <p className={e.body} style={{ marginTop: 16 }}>Use your own name when the channel is built around your expertise or personality. Use a separate brand name if several people will contribute or you want the project to stand on its own, independent of one creator.</p>
-        </div>
-      </SECTION>
 
-      <SECTION id="check-availability">
-        <div className={y.prose}>
-          <Head kicker="Before you commit" title={<>How to check name and <em className={e.emGreen}>handle availability</em></>} />
-          <p className={e.body} style={{ marginTop: 16 }}>Search YouTube for lookalike names, say the name aloud, check how it looks on a thumbnail, and try the exact handle in YouTube Studio. Check trademarks before treating a name as your brand.</p>
-        </div>
-        <Figure name="04-checklist" alt="The decision checklist: easy to say and spell, relevant but not restrictive, not confusingly similar, handle and trademarks checked." />
-      </SECTION>
 
-      <SECTION id="changing-names" band>
-        <div className={y.prose}>
-          <Head kicker="Changing later" title={<>How often can a <em className={e.emGreen}>YouTube name change?</em></>} />
-          <p className={e.body} style={{ marginTop: 16 }}>
-            YouTube currently allows channel name changes twice in 14 days, and handles have change limits too. An existing verification badge may be removed after you change the channel name (see YouTube&apos;s{" "}
-            <a href="https://support.google.com/youtube/answer/2657964" target="_blank" rel="noopener noreferrer">help article on channel names</a>). Avoid changing just because a new suggestion sounds clever.
-          </p>
-        </div>
-      </SECTION>
 
       <SECTION id="examples">
         <Head kicker="Examples you can learn from" title={<>Three example <em className={e.emGreen}>channel names</em></>} intro="Illustrative samples. Any name or handle must be checked before real use." />
@@ -208,35 +168,7 @@ export default function YouTubeChannelNameGeneratorPage() {
         <Figure name="03-examples" alt="Three naming approaches: a personal name like Maya Moves, a descriptive name like Pocket Kitchen and a brandable name like Cartridge Club, all needing availability checks." />
       </SECTION>
 
-      <SECTION id="tips" band>
-        <Head kicker="Advanced tips" title={<>Practical decisions when <em className={e.emGreen}>naming a channel</em></>} />
-        <ul className={`${f.cards} ${f.cards2}`} style={{ textAlign: "left" }}>
-          {[
-            ["A naming exercise you can do in two minutes", "Write down the three things a new viewer should understand about your channel. Then combine just one or two of them into a simple name. A gaming creator who restores old handhelds might start with “retro”, “repair” and “games”, but a name such as Cartridge Club may be more memorable than Retro Gaming Repairs And Reviews. Say each candidate out loud and ask whether someone could type it correctly after hearing it once."],
-            ["Names for different kinds of channels", "Personal creators can lean on their own names. Educational channels benefit from a descriptive promise. Gaming, entertainment and comedy channels have more room for playful or invented words. Businesses should check consistency with their main brand, but the channel can still have its own series name. The best choice depends on who is speaking and whether the channel will cover new subjects later."],
-            ["Handle ideas are not real availability checks", "The generator can turn a name into readable variations such as @cartridgeclub or @cartridgeclubtv. That doesn't mean either handle is free. Another creator may already own it, or it may break YouTube's rules. Try the actual handle in YouTube Studio and check for confusingly similar accounts before adding it to your website or packaging."],
-            ["Avoid accidental brand confusion", "Don't put a celebrity, game publisher or well known company name into your channel name just to attract attention. It can confuse viewers about affiliation. You can describe what you cover in your video titles and About section without making the whole channel look official. If you plan to sell products or services under the name, a separate trademark review matters."],
-            ["What to do after choosing a name", "Set a consistent profile picture, write a simple channel description and plan your first few uploads. The name should be a useful starting point, not an obstacle that delays publishing for weeks. Keep two backup names in case the handle you want is taken or a brand search turns up conflicts."],
-          ].map(([h, p]) => (
-            <li key={h} className={f.card}>
-              <h3>{h}</h3>
-              <p>{p}</p>
-            </li>
-          ))}
-        </ul>
-      </SECTION>
 
-      <SECTION id="mistakes">
-        <Head kicker="Common mistakes" title={<>Mistakes to avoid with a <em className={e.emGreen}>channel name</em></>} />
-        <ul className={y.bullets}>
-          <li><strong>Stuffing in keywords.</strong> &ldquo;Best Easy Cheap Recipes Channel&rdquo; is hard to remember. One clear idea beats a list of search terms.</li>
-          <li><strong>Borrowing a famous name.</strong> Using a celebrity, game or brand name can confuse viewers and cause problems later.</li>
-          <li><strong>Going too narrow.</strong> A name tied to one tiny topic can feel wrong once your videos branch out.</li>
-          <li><strong>Making it hard to spell.</strong> If people can&apos;t type it after hearing it, they can&apos;t search for it.</li>
-          <li><strong>Trusting a handle idea without checking.</strong> Every suggested handle is unverified until YouTube Studio accepts it.</li>
-          <li><strong>Not reading the result.</strong> AI can still slip. Read every name before you build a channel around it.</li>
-        </ul>
-      </SECTION>
 
       <section id="faq" className={t.sec}>
         <div className={`${e.container} ${e.faq}`}>
@@ -247,15 +179,16 @@ export default function YouTubeChannelNameGeneratorPage() {
           <FAQAccordion faqs={FAQS.map(([q, a]) => [q, [a]] as [string, string[]])} />
         </div>
       </section>
+      <ToolSources slug="youtube-channel-name-generator" look={{ band: t.sec, inner: e.container, heading: e.h2 }} />
 
       <SECTION id="related-tools" band>
         <Head kicker="Related free tools" title={<>Keep building <em className={e.emGreen}>your channel.</em></>} intro="Once you have a name, these help with the first videos." />
         <ul className={`${f.cards} ${f.cards3}`}>
-          {[
-            ["YouTube", "YouTube Title Generator", "Titles for your first uploads.", "/tools/youtube-title-generator"],
-            ["YouTube", "YouTube Description Generator", "Video and channel descriptions.", "/tools/youtube-description-generator"],
-            ["YouTube", "YouTube Video Script Generator", "A script to film your first video.", "/tools/youtube-video-script-generator"],
-          ].map(([l, h, p, href]) => (
+          {relatedCards("youtube-channel-name-generator", [
+            { slug: "youtube-title-generator", text: "Titles for your first uploads." },
+            { slug: "youtube-description-generator", text: "Video and channel descriptions." },
+            { slug: "youtube-video-script-generator", text: "A script to film your first video." },
+          ]).map((r) => [r.label, r.name, r.text, r.href]).map(([l, h, p, href]) => (
             <li key={h} className={`${f.card} ${t.card}`} style={{ display: "block" }}>
               <span className={f.label}>{l}</span>
               <h3>{h}</h3>
