@@ -7,9 +7,9 @@ import a from "./article.module.css";
 // The written part of every tool page (lib/tools/copy): one section per question, then the sources.
 // Each template passes its own band, container and heading classes so the copy sits in that page's design.
 
-const TOKEN = /(\*\*[^*]+\*\*|\[[^\]]+\]\((?:https?:\/\/|\/tools\/)[^)\s]+\))/g;
+const TOKEN = /(\*\*[^*]+\*\*|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\))/g;
 
-/** **bold**, [text](https://link) (opens in a new tab) and [text](/tools/slug) (a link to another tool). */
+/** **bold**, [text](https://link) (opens in a new tab) and [text](/path) (a link to another page on the site). */
 export function richText(text: string): ReactNode[] {
   return text.split(TOKEN).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{richText(part.slice(2, -2))}</strong>;
